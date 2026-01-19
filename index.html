@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Elusive Button Challenge</title>
+  <style>
+    :root {
+      color-scheme: light;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at top, #f4f7ff, #d4dcff);
+      overflow: hidden;
+    }
+
+    .arena {
+      position: relative;
+      width: min(90vw, 900px);
+      height: min(80vh, 520px);
+      border-radius: 28px;
+      background: rgba(255, 255, 255, 0.75);
+      box-shadow: 0 20px 50px rgba(57, 70, 135, 0.2);
+      border: 2px solid rgba(79, 103, 196, 0.2);
+      overflow: hidden;
+      padding: 32px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.8rem, 3vw, 2.4rem);
+      color: #1f2a59;
+    }
+
+    p {
+      margin: 0 0 24px;
+      color: #3b4a86;
+      max-width: 480px;
+      line-height: 1.5;
+    }
+
+    #escape-button {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      padding: 16px 32px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #ff6c6c, #ff9c4a);
+      color: white;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 12px 30px rgba(255, 108, 108, 0.4);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    #escape-button:active {
+      transform: translate(-50%, -50%) scale(0.96);
+      box-shadow: 0 6px 14px rgba(255, 108, 108, 0.35);
+    }
+
+    .reward {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      flex-direction: column;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.9);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .reward.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .reward h2 {
+      margin: 0;
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      color: #1f2a59;
+    }
+
+    .reward span {
+      font-size: 1rem;
+      color: #37447d;
+    }
+
+    .sparkle {
+      font-size: 2.4rem;
+    }
+  </style>
+</head>
+<body>
+  <main class="arena">
+    <h1>The Unclickable Button</h1>
+    <p>
+      Try to click the runaway button. It will dodge your cursor whenever you get close.
+      Catch it if you can, and a reward appears!
+    </p>
+    <button id="escape-button" type="button">Catch Me</button>
+
+    <section class="reward" id="reward" aria-live="polite">
+      <div class="sparkle">✨🎉✨</div>
+      <h2>You win!</h2>
+      <span>Reward unlocked: endless bragging rights.</span>
+    </section>
+  </main>
+
+  <script>
+    const arena = document.querySelector(".arena");
+    const button = document.getElementById("escape-button");
+    const reward = document.getElementById("reward");
+
+    const threshold = 120;
+    let isCaught = false;
+
+    const moveButton = () => {
+      const arenaRect = arena.getBoundingClientRect();
+      const buttonRect = button.getBoundingClientRect();
+
+      const maxX = arenaRect.width - buttonRect.width - 16;
+      const maxY = arenaRect.height - buttonRect.height - 16;
+
+      const randomX = Math.random() * maxX + 8;
+      const randomY = Math.random() * maxY + 8;
+
+      button.style.left = `${randomX}px`;
+      button.style.top = `${randomY}px`;
+      button.style.transform = "translate(0, 0)";
+    };
+
+    const handleMove = (event) => {
+      if (isCaught) {
+        return;
+      }
+
+      const buttonRect = button.getBoundingClientRect();
+      const distanceX = event.clientX - (buttonRect.left + buttonRect.width / 2);
+      const distanceY = event.clientY - (buttonRect.top + buttonRect.height / 2);
+      const distance = Math.hypot(distanceX, distanceY);
+
+      if (distance < threshold) {
+        moveButton();
+      }
+    };
+
+    arena.addEventListener("mousemove", handleMove);
+
+    button.addEventListener("click", () => {
+      isCaught = true;
+      reward.classList.add("show");
+      button.style.pointerEvents = "none";
+      button.textContent = "Caught!";
+    });
+
+    window.addEventListener("resize", () => {
+      if (!isCaught) {
+        moveButton();
+      }
+    });
+  </script>
+</body>
+</html>
